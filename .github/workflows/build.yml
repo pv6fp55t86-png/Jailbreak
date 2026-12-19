@@ -1,0 +1,26 @@
+name: Build unsigned iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: NyxianBootPrank
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          xcodebuild -project NyxianBootPrank.xcodeproj -scheme NyxianBootPrank -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NyxianBootPrank.app Payload/
+          zip -r NyxianBootPrank-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NyxianBootPrank-unsigned-ipa
+          path: NyxianBootPrank/NyxianBootPrank-unsigned.ipa
